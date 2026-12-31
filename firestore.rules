@@ -1,0 +1,78 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Only allow clients to update safe profile fields; scoring, streaks, and solved counts
+    // are mutated exclusively by the trusted backend Firebase Admin SDK.
+    function onlyEditableProfileFields() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'displayName',
+        'photoURL',
+        'bio',
+        'country',
+        'github',
+        'email',
+        'updatedAt',
+        'uid',
+      ]);
+    }
+
+    function onlyInitialSafeFields() {
+      return request.resource.data.keys().hasOnly([
+        'uid',
+        'email',
+        'displayName',
+        'photoURL',
+        'bio',
+        'country',
+        'github',
+        'updatedAt',
+      ]);
+    }
+
+    // Users can read only their own private profile document and edit safe profile fields.
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && onlyInitialSafeFields();
+      allow update: if isOwner(userId) && onlyEditableProfileFields();
+      allow delete: if false;
+    }
+
+    // Public problem descriptions can be read by anyone; writes are backend Admin SDK only.
+    // Hidden test cases live strictly in the locked `hiddenTests` subcollection below.
+    match /problems/{problemSlug} {
+      allow read: if true;
+      allow write: if false;
+
+      match /hiddenTests/{testId} {
+        allow read, write: if false;
+      }
+    }
+
+    // Public contests metadata.
+    match /contests/{contestId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Public leaderboard entries; mutations performed exclusively via backend Admin SDK.
+    match /leaderboard/{userId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Submissions are private to the owning user; creation/grading happens via backend Admin SDK.
+    match /submissions/{submissionId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow write: if false;
+    }
+  }
+}
