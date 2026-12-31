@@ -9,6 +9,7 @@
     "dev:backend": "npm --prefix backend run dev",
     "dev:frontend": "npm --prefix frontend run dev",
     "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "vercel-build": "npm --prefix backend install --no-audit --no-fund && npm --prefix frontend install --no-audit --no-fund && npm run build",
     "build:backend": "npm --prefix backend run build",
     "build:frontend": "npm --prefix frontend run build",
     "start": "npm --prefix backend run start",
@@ -23,9 +24,7 @@
     "express-rate-limit": "^7.5.0",
     "firebase-admin": "^13.1.0",
     "helmet": "^8.0.0",
+    "typescript": "^5.7.3",
     "zod": "^3.24.2"
-  },
-  "devDependencies": {
-    "typescript": "^5.7.3"
   }
 }
