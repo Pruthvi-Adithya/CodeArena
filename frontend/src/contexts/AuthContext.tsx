@@ -13,6 +13,7 @@ import {
   auth,
   db,
   formatFirebaseAuthError,
+  getFirebaseConfigErrorMessage,
   googleProvider,
   isFirebaseConfigured,
 } from '../lib/firebase';
@@ -165,9 +166,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signIn = async (email: string, password: string) => {
     if (!isFirebaseConfigured || !auth) {
-      throw new Error(
-        'Firebase Auth keys are not configured in frontend/.env for project codearena-61fc8.',
-      );
+      throw new Error(getFirebaseConfigErrorMessage());
     }
     try {
       const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
@@ -189,9 +188,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const register = async (name: string, email: string, password: string) => {
     if (!isFirebaseConfigured || !auth) {
-      throw new Error(
-        'Firebase Auth keys are not configured in frontend/.env for project codearena-61fc8.',
-      );
+      throw new Error(getFirebaseConfigErrorMessage());
     }
     try {
       const cleanName = name.trim();
@@ -219,9 +216,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signInGoogle = async () => {
     if (!isFirebaseConfigured || !auth || !googleProvider) {
-      throw new Error(
-        'Google Sign-In requires Firebase Web SDK keys in frontend/.env for project codearena-61fc8.',
-      );
+      throw new Error(getFirebaseConfigErrorMessage());
     }
     try {
       const cred = await signInWithPopup(auth, googleProvider);

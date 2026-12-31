@@ -4,6 +4,7 @@ import { Mail, Lock, User, ArrowRight, FlaskConical, Loader2 } from 'lucide-reac
 import { Logo } from '../components/Logo';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
+import { missingFirebaseEnvVars } from '../lib/firebase';
 
 export const AuthPage: React.FC = () => {
   const [searchParams] = useSearchParams();
@@ -127,10 +128,11 @@ export const AuthPage: React.FC = () => {
           <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/25 bg-amber-500/[0.07] p-3 text-xs text-amber-200/90">
             <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
             <span>
-              Add <code className="font-mono">VITE_FIREBASE_*</code> keys for project{' '}
-              <code className="font-mono text-amber-100">codearena-61fc8</code> in{' '}
-              <code className="font-mono">frontend/.env</code> to enable live Firebase Auth. Demo
-              Mode is available only while Firebase Web SDK keys are unset.
+              Missing or placeholder Firebase build variables:{' '}
+              <code className="font-mono text-amber-100">
+                {missingFirebaseEnvVars.join(', ') || 'VITE_FIREBASE_*'}
+              </code>
+              . Set these in your deployment environment (or <code className="font-mono">frontend/.env</code> locally) and rebuild.
             </span>
           </div>
         )}

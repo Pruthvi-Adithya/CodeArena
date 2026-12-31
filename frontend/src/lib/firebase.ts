@@ -8,26 +8,49 @@ import {
 } from 'firebase/auth';
 import { getFirestore, type Firestore } from 'firebase/firestore';
 
-const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+const cleanEnvValue = (value: string | undefined): string => {
+  if (!value) return '';
+  return value.trim().replace(/^["']|["']$/g, '').trim();
 };
 
-const isPlaceholder = (value: string | undefined): boolean => {
+const firebaseConfig = {
+  apiKey: cleanEnvValue(import.meta.env.VITE_FIREBASE_API_KEY),
+  authDomain: cleanEnvValue(import.meta.env.VITE_FIREBASE_AUTH_DOMAIN),
+  projectId: cleanEnvValue(import.meta.env.VITE_FIREBASE_PROJECT_ID),
+  storageBucket: cleanEnvValue(import.meta.env.VITE_FIREBASE_STORAGE_BUCKET),
+  messagingSenderId: cleanEnvValue(import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID),
+  appId: cleanEnvValue(import.meta.env.VITE_FIREBASE_APP_ID),
+};
+
+const isPlaceholder = (value: string): boolean => {
   if (!value) return true;
   const lower = value.toLowerCase();
   return lower.includes('your_') || lower.includes('placeholder') || lower.includes('example');
 };
 
-export const isFirebaseConfigured =
-  !isPlaceholder(firebaseConfig.apiKey) &&
-  !isPlaceholder(firebaseConfig.authDomain) &&
-  !isPlaceholder(firebaseConfig.projectId) &&
-  !isPlaceholder(firebaseConfig.appId);
+/**
+ * Returns ONLY the names of missing or placeholder required Firebase Web SDK
+ * build-time environment variables (never returns secret or config values).
+ */
+export const getMissingFirebaseEnvVars = (): string[] => {
+  const required: Array<[string, string]> = [
+    ['VITE_FIREBASE_API_KEY', firebaseConfig.apiKey],
+    ['VITE_FIREBASE_AUTH_DOMAIN', firebaseConfig.authDomain],
+    ['VITE_FIREBASE_PROJECT_ID', firebaseConfig.projectId],
+    ['VITE_FIREBASE_APP_ID', firebaseConfig.appId],
+  ];
+  return required.filter(([, val]) => isPlaceholder(val)).map(([name]) => name);
+};
+
+export const missingFirebaseEnvVars = getMissingFirebaseEnvVars();
+export const isFirebaseConfigured = missingFirebaseEnvVars.length === 0;
+
+export const getFirebaseConfigErrorMessage = (): string => {
+  const missing = missingFirebaseEnvVars.join(', ');
+  return missing
+    ? `Firebase Web SDK configuration is missing or contains placeholders for: ${missing}. Verify these VITE_FIREBASE_* variables are set in your build environment (Vercel Project Settings for production, or frontend/.env locally) and trigger a fresh build.`
+    : 'Firebase Auth is not initialized.';
+};
 
 export const firebaseProjectId = firebaseConfig.projectId || 'codearena-61fc8';
 
